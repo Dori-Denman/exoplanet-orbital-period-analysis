@@ -1,0 +1,118 @@
+---
+title: "Exoplanet Presentation 1"
+author: "Dori Denman"
+date: "2026-06-14"
+output: beamer_presentation
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+	echo = FALSE,
+	message = FALSE,
+	warning = FALSE
+)
+library(tidyverse)
+library(ggplot2)
+library(dplyr)
+```
+
+```{r code need for graphs to work, include=FALSE}
+
+exoplanets_withEarth <- read.csv('Exoplanet Catalogue.csv') %>%
+  select(PlanetIdentifier, PeriodDays,RadiusJpt, PlanetaryMassJpt, DiscoveryMethod,
+         DiscoveryYear, HostStarTempK, DistFromSunParsec)
+
+#cleaning the data 
+exo_planets <- exoplanets_withEarth %>%
+  filter(PlanetIdentifier  != 'Earth')%>%
+  filter(PlanetIdentifier != "NA", PeriodDays != "NA")  #get rid of planets with no name and no orbital period 
+
+#finding the answer
+earth_day <- 365.25 #takes earth 365 days to orbit the sun so compare other planets to that
+exo_planets <- exo_planets %>%
+  mutate(diffrence_from_earth = abs(PeriodDays  - earth_day)) #create a new column with the 
+  
+#only the first 5 rows of exo_planets 
+top5 <- exo_planets %>%
+  arrange(diffrence_from_earth) %>%  #arranges it in ascending order smallest diff means closest to earths orbital period
+  head(5)
+  
+  top5
+  
+  #select the winner 
+  winner <- exo_planets %>%
+    arrange(diffrence_from_earth) %>%
+      head(1)
+   #find median period across all planets 
+  median_orbital_period <- exo_planets %>%
+    summarize(median_period = median(PeriodDays, na.rm = TRUE))
+  #median_orbital_period
+  # find mean(avg) across all planets
+  mean_orbital_period <- exo_planets %>%
+    summarize(mean_period = mean(PeriodDays, na.rm = TRUE)) #na.rm = TRUE ignore missing values
+  #mean_orbital_period
+  
+```
+
+## Introduction
+
+The dataset I have chosen is the [Open Exoplanet Catalogue](https://www.kaggle.com/datasets/mrisdal/open-exoplanet-catalogue). The question I want to answer is **What exoplanet has the most similar orbital period to earth?**
+
+## All orbital periods
+
+```{r graph of all orbital periods, fig.hight = 2.5}
+library(ggplot2)
+#shows all orbital periods... shows that most planets don't have an earth like orbital period
+  #need to compare it to an earth day
+  exo_planets <- exo_planets %>%
+    #create a new column thats just for seeing if period is close to earth day
+    mutate(earth_like_period = PeriodDays >=300 & PeriodDays <= 400 ) #is the period more than 300 but less than 400
+  ggplot(exo_planets, aes(x= PeriodDays, color = earth_like_period))+
+    geom_histogram(fill = "#FDDDE6" )+
+    scale_x_log10()+
+    labs(
+    title = "Orbital periods of known Exoplanets",
+    x= "Orbital period",
+    y= "Number of planets"
+  )
+```
+
+The majority of exoplanets orbit their star faster than Earth. Out of **`r nrow(exo_planets)`** planets, only **`r sum(exo_planets$earth_like_period)`** have an orbital period between 300-400. 
+
+## Statistics
+
+The **median** orbital period is **`r round(median_orbital_period$median_period, 2)`** days and the **average** is **`r round(mean_orbital_period$mean_period, 2)`** days. The average is made larger by a small number of planets with very long orbits. The median is better to use for a statistic here. Since the median is so far below Earth's **365.25 days**, it shows that short orbital periods are far more common.
+
+## Planets in between 300 - 400 day orbit
+```{r graph 300-400, fig.hight = 2.5}
+exo_planets %>%  
+  filter(PeriodDays >= 300 & PeriodDays <= 400) %>%
+  ggplot(aes(PeriodDays)) +
+  geom_histogram(bins = 30, fill = "#805B87", color = "#441a4c") +
+  geom_vline(xintercept = 365.25, color = "#f88104",
+             linetype = "dashed", linewidth = 1) +
+  labs(
+    title = "Planets with orbital period between 300 to 400 days",
+    x = "Orbital period",
+    y = "Number of planets"
+  )
+```
+
+Only a small portion of planets sit close to earth's orbital period. 
+
+## Top 5 graph
+
+```{r top 5 graph, fig.hight = 2.5}
+  #pick out the winner 
+  ggplot(top5, aes(x= PlanetIdentifier, y= PeriodDays, fill = PlanetIdentifier == "Kepler-1536 b"))+ #fill in winner planet Kepler-1536 b
+    geom_col()+
+  scale_fill_manual(values = c("FALSE" = "#805B87", "TRUE" = "#f88104"),
+                    labels = c("Top 5", "Winner")) +
+        labs(
+        title = "Which planet has orbital period closest to earth?",
+        x= "Planet",
+        y= "Orbital Period"
+      )
+```
+
+**Kepler-1536 b** is the winner with an orbital period of **364.76 days** just **`r round(winner$diffrence_from_earth,2)`** days  shorter than earth's year.
