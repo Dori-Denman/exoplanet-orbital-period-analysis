@@ -18,9 +18,9 @@ Open Exoplanet Catalogue - a public, community-maintained dataset of confirmed a
 - Presented as a Beamer slide deck (Madrid/seahorse theme) for the course's first hypothesis/data presentation assignment
 
 ## Files
-- `exoplanet_analysis.Rmd` — R Markdown source
-- `exoplanet_analysis.pdf` — Rendered Beamer presentation
-- `data/` — Open Exoplanet Catalogue data (or link to source)
+- `exoplanet_analysis.Rmd` - R Markdown source
+- `exoplanet_analysis.pdf` - Rendered Beamer presentation
+- `data/` - Open Exoplanet Catalogue data (or link to source)
 
 ## Tools
 R, RStudio, R Markdown (Beamer), data cleaning
