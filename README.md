@@ -4,7 +4,7 @@
 Among all cataloged exoplanets, which one has an orbital period closest to Earth's (365.25 days), and what does the broader distribution of orbital periods look like?
 
 ## Data Source
-Open Exoplanet Catalogue — a public, community-maintained dataset of confirmed and candidate exoplanets, including orbital period, mass, radius, and host star properties.
+Open Exoplanet Catalogue - a public, community-maintained dataset of confirmed and candidate exoplanets, including orbital period, mass, radius, and host star properties.
 
 ## Method
 - Imported and cleaned the catalogue in R, handling missing/malformed orbital period values
